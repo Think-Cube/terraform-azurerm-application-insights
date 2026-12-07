@@ -14,18 +14,31 @@ provider "azurerm" {
 }
 
 module "resource_group" {
-  source = "git::https://github.com/Think-Cube/terraform-azurerm-resource-group.git?ref=v1.0.0"
+  source = "git::https://github.com/Think-Cube/terraform-azurerm-resource-group.git?ref=v1.0.1"
 
-  name     = "rg-example-weu"
+  name     = "rg-app-dev-weu"
   location = var.location
 }
 
-module "identity" {
-  # Outside this repository:
-  # source = "git::https://github.com/Think-Cube/terraform-azurerm-<name>.git?ref=v1.0.0"
-  source = "../.."
+module "log_analytics_workspace" {
+  source = "git::https://github.com/Think-Cube/terraform-azurerm-log-analytics-workspace.git?ref=v1.0.0"
 
-  name                = "id-example-weu"
+  name                = "log-app-dev-weu"
   resource_group_name = module.resource_group.name
   location            = var.location
+}
+
+# A component for a small project whose SDK sends telemetry with the
+# connection string alone, so local authentication stays on.
+module "application_insights" {
+  # Outside this repository:
+  # source = "git::https://github.com/Think-Cube/terraform-azurerm-application-insights.git?ref=v1.0.0"
+  source = "../.."
+
+  name                = "appi-app-dev-weu"
+  resource_group_name = module.resource_group.name
+  location            = var.location
+  workspace_id        = module.log_analytics_workspace.id
+
+  local_authentication_enabled = true
 }
