@@ -1,28 +1,64 @@
-# TEMPLATE: always output id, name and the whole resource; add outputs that
-# callers commonly need, such as principal_id here.
 output "id" {
-  description = "ID of the identity."
-  value       = azurerm_user_assigned_identity.this.id
+  description = "Resource ID of the component."
+  value       = azurerm_application_insights.this.id
 }
 
 output "name" {
-  description = "Name of the identity."
-  value       = azurerm_user_assigned_identity.this.name
+  description = "Name of the component."
+  value       = azurerm_application_insights.this.name
 }
 
-output "principal_id" {
-  description = "Object ID of the identity's service principal, for role assignments."
-  value       = azurerm_user_assigned_identity.this.principal_id
+output "app_id" {
+  description = "Application ID of the component, for the Application Insights API and cross-resource queries."
+  value       = azurerm_application_insights.this.app_id
 }
 
-output "client_id" {
-  description = "Client ID of the identity, for applications that authenticate with it."
-  value       = azurerm_user_assigned_identity.this.client_id
+output "connection_string" {
+  description = "Connection string for SDKs and agents, such as `APPLICATIONINSIGHTS_CONNECTION_STRING`."
+  value       = azurerm_application_insights.this.connection_string
+  sensitive   = true
+}
+
+output "instrumentation_key" {
+  description = "Instrumentation key, for older SDKs that do not take a connection string."
+  value       = azurerm_application_insights.this.instrumentation_key
+  sensitive   = true
 }
 
 output "resource" {
-  description = "The whole `azurerm_user_assigned_identity` resource, for attributes without a dedicated output."
-  value       = azurerm_user_assigned_identity.this
+  description = "The whole `azurerm_application_insights` resource. Sensitive, because it includes the connection string."
+  value       = azurerm_application_insights.this
+  sensitive   = true
+}
+
+output "web_test_ids" {
+  description = "IDs of the web tests, by the keys of `web_tests`."
+  value       = { for key, test in azurerm_application_insights_standard_web_test.this : key => test.id }
+}
+
+output "web_test_synthetic_monitor_ids" {
+  description = "Synthetic monitor IDs of the web tests, by the keys of `web_tests`, as used in availability results."
+  value       = { for key, test in azurerm_application_insights_standard_web_test.this : key => test.synthetic_monitor_id }
+}
+
+output "availability_alert_ids" {
+  description = "IDs of the availability alerts, by the keys of `web_tests`."
+  value       = { for key, alert in azurerm_monitor_metric_alert.web_test : key => alert.id }
+}
+
+output "metric_alert_ids" {
+  description = "IDs of the metric alerts, by the keys of `metric_alerts`."
+  value       = { for key, alert in azurerm_monitor_metric_alert.this : key => alert.id }
+}
+
+output "log_alert_ids" {
+  description = "IDs of the log search alerts, by the keys of `log_alerts`."
+  value       = { for key, alert in azurerm_monitor_scheduled_query_rules_alert_v2.this : key => alert.id }
+}
+
+output "workbook_ids" {
+  description = "IDs of the workbooks, by the keys of `workbooks`."
+  value       = { for key, workbook in azurerm_application_insights_workbook.this : key => workbook.id }
 }
 
 output "role_assignment_ids" {
